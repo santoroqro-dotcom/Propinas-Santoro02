@@ -1,0 +1,232 @@
+<!DOCTYPE html> 
+<html lang="es"> 
+<head> 
+    <meta charset="UTF-8"> 
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no"> 
+    <meta name="apple-mobile-web-app-capable" content="yes"> 
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"> 
+    <title>Propinas Santoro</title> 
+    <style> 
+        :root { 
+            --primary: #8B263E; 
+            --bg: #F9F6F0; 
+            --card: #ffffff; 
+            --text: #2B2D42; 
+        } 
+        * { 
+            box-sizing: border-box; 
+            margin: 0; 
+            padding: 0; 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; 
+        } 
+        body { 
+            background-color: var(--bg); 
+            color: var(--text); 
+            padding: 20px; 
+            padding-top: env(safe-area-inset-top); 
+        } 
+        h2 { 
+            text-align: center; 
+            margin-bottom: 20px; 
+            color: var(--primary); 
+            font-weight: 700; 
+            text-transform: uppercase; 
+            letter-spacing: 1px; 
+        } 
+        .input-group { 
+            background: var(--card); 
+            padding: 15px; 
+            border-radius: 12px; 
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05); 
+            margin-bottom: 20px; 
+        } 
+        label { 
+            font-size: 14px; 
+            font-weight: 600; 
+            margin-bottom: 8px; 
+            display: block; 
+            color: #555; 
+        } 
+        input[type="number"] { 
+            width: 100%; 
+            padding: 12px; 
+            border: 2px solid #E0DDCF; 
+            border-radius: 8px; 
+            font-size: 18px; 
+            font-weight: bold; 
+            text-align: right; 
+            color: var(--primary); 
+            outline: none; 
+        } 
+        input[type="number"]:focus { 
+            border-color: var(--primary); 
+        } 
+        .table-container { 
+            background: var(--card); 
+            border-radius: 12px; 
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05); 
+            overflow-x: auto; 
+            margin-bottom: 20px; 
+        } 
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            text-align: left; 
+            font-size: 14px; 
+        } 
+        th { 
+            background-color: #EBF2FA; 
+            padding: 12px 8px; 
+            font-weight: 600; 
+            font-size: 12px; 
+            text-transform: uppercase; 
+            color: #4A5568; 
+        } 
+        td { 
+            padding: 10px 8px; 
+            border-bottom: 1px solid #EDF2F7; 
+            vertical-align: middle; 
+        } 
+        .puesto-name { 
+            font-weight: bold; 
+            font-size: 13px; 
+        } 
+        .row-input { 
+            width: 55px; 
+            padding: 6px; 
+            border: 1px solid #CBD5E0; 
+            border-radius: 6px; 
+            text-align: center; 
+            font-size: 14px; 
+        } 
+        .total-pts-cell { 
+            font-weight: 500; 
+            color: #718096; 
+            text-align: center; 
+        } 
+        .monto-cell { 
+            font-weight: bold; 
+            text-align: right; 
+            color: #2D3748; 
+            font-size: 15px; 
+        } 
+        .total-row { 
+            background-color: #EDF2F7; 
+            font-weight: bold; 
+        } 
+        .btn-calc { 
+            background-color: var(--primary); 
+            color: white; 
+            border: none; 
+            width: 100%; 
+            padding: 15px; 
+            border-radius: 12px; 
+            font-size: 16px; 
+            font-weight: bold; 
+            cursor: pointer; 
+            box-shadow: 0 4px 10px rgba(139,38,62,0.3); 
+        } 
+        .btn-calc:active { 
+            transform: scale(0.98); 
+        } 
+    </style> 
+</head> 
+<body> 
+    <h2>Propinas Santoro</h2> 
+    <div class="input-group"> 
+        <label for="montoTotal">Total Propinas a Repartir ($)</label> 
+        <input type="number" id="montoTotal" value="2796" placeholder="0.00" oninput="calcularPropinas()"> 
+    </div> 
+    <div class="table-container"> 
+        <table> 
+            <thead> 
+                <tr> 
+                    <th>Puesto</th> 
+                    <th style="text-align: center;">Pts</th> 
+                    <th style="text-align: center;">Días</th> 
+                    <th style="text-align: center;">Total</th> 
+                    <th style="text-align: right;">Distribución</th> 
+                </tr> 
+            </thead> 
+            <tbody id="tablaCuerpo"> 
+                <!-- Se genera dinámicamente con JS --> 
+            </tbody> 
+            <tfoot> 
+                <tr class="total-row"> 
+                    <td>TOTAL</td> 
+                    <td id="sumPts" style="text-align: center;">-</td> 
+                    <td id="sumDias" style="text-align: center;">-</td> 
+                    <td id="sumTotalPts" style="text-align: center;">0</td> 
+                    <td id="sumDistribucion" style="text-align: right; color: var(--primary);">$-</td> 
+                </tr> 
+            </tfoot> 
+        </table> 
+    </div> 
+    <button class="btn-calc" onclick="calcularPropinas()">Recalcular Todo</button> 
+    <script> 
+        const puestosIniciales = [ 
+            { nombre: "Mesero", pts: 11, dias: 5 }, 
+            { nombre: "Cocinero Encargado", pts: 0, dias: 6 }, 
+            { nombre: "Ayudante Cocina", pts: 4, dias: 6 }, 
+            { nombre: "Ayudante General", pts: 4, dias: 6 }, 
+            { nombre: "Lavaloza 1/2 tiempo SyD", pts: 2, dias: 2 }, 
+            { nombre: "Apoyo Extra", pts: 0, dias: 0 } 
+        ]; 
+
+        function inicializarTabla() { 
+            const tbody = document.getElementById('tablaCuerpo'); 
+            tbody.innerHTML = ''; 
+            puestosIniciales.forEach((puesto, index) => { 
+                const tr = document.createElement('tr'); 
+                tr.innerHTML = ` 
+                    <td class="puesto-name">${puesto.nombre}</td> 
+                    <td style="text-align: center;"><input type="number" class="row-input" id="pts-${index}" value="${puesto.pts}" oninput="calcularPropinas()"></td> 
+                    <td style="text-align: center;"><input type="number" class="row-input" id="dias-${index}" value="${puesto.dias}" oninput="calcularPropinas()"></td> 
+                    <td class="total-pts-cell" id="totalPts-${index}" style="text-align: center;">0</td> 
+                    <td class="monto-cell" id="monto-${index}">$0.00</td> 
+                `; 
+                tbody.appendChild(tr); 
+            }); 
+            calcularPropinas(); 
+        } 
+
+        function calcularPropinas() { 
+            const montoTotal = parseFloat(document.getElementById('montoTotal').value) || 0; 
+            let granTotalPuntos = 0; 
+            let sumaDias = 0; 
+            let sumaPtsIniciales = 0; 
+
+            // 1. Mapeo y recolección de los datos ingresados en tiempo real
+            const renglones = puestosIniciales.map((_, index) => { 
+                const pts = parseFloat(document.getElementById(`pts-${index}`).value) || 0; 
+                const dias = parseFloat(document.getElementById(`dias-${index}`).value) || 0; 
+                const totalPuntosRenglon = pts * dias; 
+                
+                granTotalPuntos += totalPuntosRenglon; 
+                sumaDias += dias; 
+                sumaPtsIniciales += pts; 
+                
+                document.getElementById(`totalPts-${index}`).innerText = totalPuntosRenglon; 
+                return { index, totalPuntosRenglon }; 
+            }); 
+
+            // 2. Distribución basada en los datos recalculados del arreglo de la UI
+            renglones.forEach(renglon => { 
+                let pagoPuesto = 0; 
+                if (granTotalPuntos > 0) { 
+                    pagoPuesto = (montoTotal / granTotalPuntos) * renglon.totalPuntosRenglon; 
+                } 
+                document.getElementById(`monto-${renglon.index}`).innerText = '$' + Math.round(pagoPuesto).toLocaleString('es-MX'); 
+            }); 
+
+            // 3. Actualización correcta de la fila de subtotales
+            document.getElementById('sumPts').innerText = sumaPtsIniciales; 
+            document.getElementById('sumDias').innerText = sumaDias; 
+            document.getElementById('sumTotalPts').innerText = granTotalPuntos; 
+            document.getElementById('sumDistribucion').innerText = '$' + Math.round(montoTotal).toLocaleString('es-MX'); 
+        } 
+
+        window.onload = inicializarTabla; 
+    </script> 
+</body> 
+</html>
